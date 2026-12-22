@@ -1,0 +1,14 @@
+{
+  "name": "Matt Leigh — Garden Design & Build",
+  "short_name": "Matt Leigh",
+  "description": "Awe-inspiring, life-changing gardens designed and built across Devon and the South West of England.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdfbf6",
+  "theme_color": "#2f4a3c",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
