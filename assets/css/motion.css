@@ -1,0 +1,149 @@
+/* ============================================================
+   MOTION LAYER  (only active when <html class="mo">, i.e. JS on
+   and no reduced-motion preference; everything is transform/opacity)
+   ============================================================ */
+
+/* --- smooth cross-fade between pages (Chrome, Edge, Safari 18+) --- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:moVtOut .28s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:moVtIn .5s cubic-bezier(.22,.61,.36,1) both}
+@keyframes moVtOut{to{opacity:0}}
+@keyframes moVtIn{from{opacity:0}}
+
+/* --- scroll progress line --- */
+.mo-progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:150;pointer-events:none;
+  background:linear-gradient(90deg,var(--terracotta),var(--clay));transform:scaleX(0);transform-origin:0 50%}
+
+/* --- header tucks away on the way down, returns on the way up --- */
+.mo .site-header{transition:background .5s var(--ease),box-shadow .5s var(--ease),transform .6s var(--ease);will-change:transform}
+.mo .site-header.mo-hide{transform:translateY(-110%)}
+body.nav-open .site-header.mo-hide{transform:none}
+
+/* --- hero + page hero: headline rises line by line, copy follows --- */
+.mo .mo-ln{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.mo .mo-ln>span{display:block;transform:translateY(112%)}
+.mo .mo-go .mo-ln>span{animation:moRise 1.15s var(--ease) forwards;animation-delay:calc(.25s + var(--i,0)*.13s)}
+@keyframes moRise{to{transform:none}}
+.mo .hero .eyebrow,.mo .page-hero .eyebrow,.mo .page-hero .crumbs,.mo .hero .lede,.mo .hero .hero-cta{opacity:0}
+.mo .hero.mo-go .eyebrow,.mo .page-hero.mo-go .eyebrow,.mo .page-hero.mo-go .crumbs{animation:moFadeUp .9s var(--ease) .1s forwards}
+.mo .hero.mo-go .lede{animation:moFadeUp 1s var(--ease) .7s forwards}
+.mo .hero.mo-go .hero-cta{animation:moFadeUp 1s var(--ease) .9s forwards}
+@keyframes moFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* hero photo drifts slower than the page (parallax) and the copy lifts away */
+.mo-jspar .hero-media,.mo-jspar .page-hero .bg{will-change:transform;transform:translate3d(0,var(--mo-par,0px),0)}
+.mo-jspar .hero-inner,.mo-jspar .page-hero .inner{will-change:transform,opacity;transform:translate3d(0,var(--mo-lift,0px),0);opacity:var(--mo-fade,1)}
+
+/* --- eyebrow rule draws in --- */
+.mo .reveal .eyebrow::before,.mo .center>.eyebrow::before,.mo .mo-head .eyebrow::before{transform:scaleX(0);transform-origin:0 50%;transition:transform .9s var(--ease) .15s}
+.mo .reveal.in .eyebrow::before,.mo .mo-head.mo-in .eyebrow::before,.mo .center.mo-in>.eyebrow::before{transform:scaleX(1)}
+
+/* --- section headings: words rise out of a mask --- */
+.mo .mo-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.16em;margin-bottom:-.16em}
+.mo .mo-w>span{display:inline-block;transform:translateY(108%);transition:transform .95s var(--ease);transition-delay:calc(var(--i,0)*.045s)}
+.mo .mo-in .mo-w>span,.mo .mo-split.mo-in .mo-w>span{transform:none}
+
+/* --- photos: wipe open + settle --- */
+/* transform-only wipe (runs on the GPU): an outer mask slides down while its contents
+   slide up by the same amount, so the photo stays still and is uncovered top to bottom */
+.mo .mo-img{overflow:hidden;isolation:isolate;background:transparent !important;transition:box-shadow .9s var(--ease) .9s}
+.mo .mo-img:not(.mo-in){box-shadow:none;transition:none}
+.mo .mo-wo,.mo .mo-wi{display:block;width:100%;height:100%;backface-visibility:hidden;transition:transform 1.2s var(--ease);transition-delay:var(--mo-d,0s)}
+.mo .mo-wo{overflow:hidden;transform:translate3d(0,-101%,0)}
+.mo .mo-wi{position:relative;transform:translate3d(0,101%,0)}
+.mo .mo-abs>.mo-wo{position:absolute;left:0;top:0;right:0;bottom:0}
+.mo .mo-img.mo-in>.mo-wo,.mo .mo-img.mo-in>.mo-wo>.mo-wi{transform:translate3d(0,0,0)}
+/* the dark gradient moves inside the wipe so captions and the play button stay on top of it */
+.mo .proj.mo-img::after,.mo .film-open.mo-img::after{display:none}
+.mo .proj .mo-wi::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(16,24,18,.92),rgba(16,24,18,.3) 55%,transparent 82%)}
+.mo .film-open .mo-wi::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(to top,rgba(18,26,20,.55),rgba(18,26,20,0) 55%)}
+.mo .mo-img img,.mo .mo-img video{transform:scale(1.12);transition:transform 1.6s var(--ease);transition-delay:var(--mo-d,0s);backface-visibility:hidden}
+.mo .mo-img.mo-in img,.mo .mo-img.mo-in video{transform:scale(1)}
+.mo .proj.mo-img.mo-in:hover img{transform:scale(1.08);transition-delay:0s}
+.mo .card.mo-card .card-img img{transform:scale(1.14);transition:transform 1.6s var(--ease)}
+.mo .card.mo-card.in .card-img img{transform:scale(1)}
+.mo .card.mo-card.in:hover .card-img img{transform:scale(1.07)}
+
+/* --- photos drift gently inside their frames while scrolling --- */
+.mo .mo-drift{will-change:transform;transform:translate3d(0,var(--mo-y,0px),0) scale(1.16)}
+
+/* --- credentials: rise one after another --- */
+.mo .badges .badge{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0)*.11s)}
+.mo .badges.mo-in .badge{opacity:1;transform:none}
+
+/* --- quotes: words light up as you read down the page --- */
+.mo .mo-quote .mo-q{color:#748a7d;transition:color .45s linear}
+.mo .mo-quote .mo-q.on{color:inherit}
+.mo .pullquote.mo-quote .mo-q{color:#5a7063}
+.mo .pullquote.mo-quote .mo-q.on{color:inherit}
+
+/* --- process steps: a line grows through the four cards --- */
+.mo .cards-4{position:relative}
+.mo .cards-4::before{content:"";position:absolute;left:0;right:0;top:-1.4rem;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--clay),rgba(208,138,95,.15));transform:scaleX(0);transform-origin:0 50%;transition:transform 1.8s var(--ease) .2s}
+.mo .cards-4.mo-in::before{transform:scaleX(1)}
+
+/* --- FAQ answers ease open --- */
+.mo .faq-item[open] p{animation:moFadeUp .5s var(--ease) both}
+
+/* --- buttons: soft sheen on hover, gentle press --- */
+.btn{position:relative;overflow:hidden}
+.mo .btn-primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);transition:left .75s var(--ease)}
+.mo .btn-primary:hover::after{left:120%}
+.mo .btn:active{transform:scale(.97)}
+
+/* --- film: play button breathes --- */
+.mo .film-play::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);animation:moPulse 2.6s var(--ease) infinite}
+@keyframes moPulse{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.55);opacity:0}}
+
+/* --- CTA bands: photo drifts behind the copy --- */
+.mo-jspar .cta-band .bg{will-change:transform;transform:translate3d(0,var(--mo-y,0px),0) scale(1.18)}
+
+/* --- mobile menu: links arrive one by one --- */
+@media(max-width:1080px){
+  .mo .nav a{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease),color .3s}
+  .mo body.nav-open .nav a{opacity:1;transform:none;transition-delay:calc(.18s + var(--i,0)*.06s)}
+}
+
+/* --- footer columns settle in --- */
+.mo .footer-top>*{transition:transform .9s var(--ease),opacity .9s var(--ease)}
+
+/* --- page intros without a photo hero (gallery, 404): copy follows the headline --- */
+.mo .mo-intro>*:not(h1){opacity:0}
+.mo .mo-intro.mo-go>*:not(h1){animation:moFadeUp .9s var(--ease) forwards;animation-delay:calc(.15s + var(--i,0)*.14s)}
+
+/* --- photos that carry a tag: the photo eases in, then the tag slides in --- */
+.mo .mo-tagged img{opacity:0;transform:scale(1.08);transition:opacity 1s var(--ease),transform 1.6s var(--ease)}
+.mo .mo-tagged.mo-in img{opacity:1;transform:scale(1)}
+.mo .mo-tagged .tag{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease) .75s,transform .8s var(--ease) .75s}
+.mo .mo-tagged.mo-in .tag{opacity:1;transform:none}
+
+/* --- lists, contact details, form fields: one after another --- */
+.mo .mo-st{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(.1s + var(--i,0)*.08s)}
+.mo .mo-stagger.mo-in .mo-st{opacity:1;transform:none}
+
+/* --- scroll-linked motion driven by the browser itself (no JavaScript per frame, so it
+   stays glued to the finger): Chrome, Edge, Safari 26+. Elsewhere: JS on desktop only. --- */
+@supports (animation-timeline: scroll()){
+  .mo .hero-media,.mo .page-hero .bg{animation:moParImg linear both;animation-timeline:scroll(root block);animation-range:0 100vh}
+  .mo .hero-inner,.mo .page-hero .inner{animation:moParTxt linear both;animation-timeline:scroll(root block);animation-range:0 80vh}
+  .mo .cta-band .bg{scale:1.16;animation:moBand linear both;animation-timeline:view(block);animation-range:entry 0% exit 100%}
+  .mo-progress{animation:moProg linear both;animation-timeline:scroll(root block)}
+}
+@keyframes moParImg{to{translate:0 24vh}}
+@keyframes moParTxt{to{translate:0 -9vh;opacity:0}}
+@keyframes moBand{from{translate:0 26px}to{translate:0 -26px}}
+@keyframes moProg{to{transform:scaleX(1)}}
+
+/* --- phones: no frosted-glass blur on the sticky header or play button (it makes scrolling stutter) --- */
+@media(max-width:1080px),(hover:none){
+  .site-header.scrolled,body.solid-header .site-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(253,251,246,.97)}
+  body.nav-open .site-header{background:transparent}
+  .film-play{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,30,24,.45)}
+  .btn-light{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,36,28,.62)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .mo-progress{display:none}
+}
